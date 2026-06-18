@@ -8,28 +8,28 @@ class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False)
-    full_name = db.Column(db.String(255), nullable=False)
+    full_name = db.Column(db.Unicode(255), nullable=False)
     role = db.Column(db.Enum('admin', 'staff'), default='staff')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class Category(db.Model):
     __tablename__ = 'categories'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
+    name = db.Column(db.Unicode(100), nullable=False)
     products = db.relationship('Product', backref='category', lazy=True)
 
 class Supplier(db.Model):
     __tablename__ = 'suppliers'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    contact_info = db.Column(db.String(255))
+    name = db.Column(db.Unicode(255), nullable=False)
+    contact_info = db.Column(db.Unicode(255))
     products = db.relationship('Product', backref='supplier', lazy=True)
 
 class Promotion(db.Model):
     __tablename__ = 'promotions'
     id = db.Column(db.Integer, primary_key=True)
     code = db.Column(db.String(50), unique=True, nullable=False)
-    description = db.Column(db.String(255))
+    description = db.Column(db.Unicode(255))
     discount_percent = db.Column(db.Float, nullable=False)
     active = db.Column(db.Boolean, default=True)
     start_date = db.Column(db.DateTime, default=datetime.utcnow)
@@ -39,11 +39,11 @@ class Product(db.Model):
     __tablename__ = 'products'
     id = db.Column(db.Integer, primary_key=True)
     barcode = db.Column(db.String(50), unique=True, index=True)
-    name = db.Column(db.String(255), nullable=False, index=True)
+    name = db.Column(db.Unicode(255), nullable=False, index=True)
     price = db.Column(db.Float, nullable=False)
     cost_price = db.Column(db.Float) # Giá vốn để tính lợi nhuận
     stock_quantity = db.Column(db.Integer, default=0)
-    unit = db.Column(db.String(50), default='Cái')
+    unit = db.Column(db.Unicode(50), default='Cái')
     image_url = db.Column(db.String(512))
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'))
     supplier_id = db.Column(db.Integer, db.ForeignKey('suppliers.id'))
@@ -55,7 +55,7 @@ class Order(db.Model):
     total_amount = db.Column(db.Float, nullable=False)
     discount = db.Column(db.Float, default=0)
     final_amount = db.Column(db.Float, nullable=False)
-    payment_method = db.Column(db.String(50), default='Cash') # Cash, QR, Card
+    payment_method = db.Column(db.Unicode(50), default='Cash') # Cash, QR, Card
     counter_number = db.Column(db.Integer, default=1) # Số quầy thu ngân
     staff_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     customer_id = db.Column(db.Integer, db.ForeignKey('customers.id'), nullable=True)
@@ -76,6 +76,6 @@ class Customer(db.Model):
     __tablename__ = 'customers'
     id = db.Column(db.Integer, primary_key=True)
     phone = db.Column(db.String(20), unique=True)
-    full_name = db.Column(db.String(255))
+    full_name = db.Column(db.Unicode(255))
     points = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

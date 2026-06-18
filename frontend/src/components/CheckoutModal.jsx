@@ -89,9 +89,8 @@ export default function CheckoutModal({ cart, total, discountAmount, finalAmount
         total_amount: total
       }, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
       
-      setPayOsUrl(res.data.checkout_url);
-      setMethod('PayOS');
-      setStep(2);
+      // Chuyển hướng trực tiếp sang trang thanh toán của PayOS
+      window.location.href = res.data.checkout_url;
     } catch (e) {
       if (e.response?.status === 401) {
         alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng xuất và đăng nhập lại!');
