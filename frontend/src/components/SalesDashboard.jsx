@@ -56,7 +56,7 @@ export default function SalesDashboard() {
   const [stats, setStats] = useState({ revenue_today: 0, orders_today: 0, low_stock_count: 0 });
 
   useEffect(() => {
-    axios.get('http://localhost:5000/api/dashboard/summary', {
+    axios.get('/api/dashboard/summary', {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     }).then(r => setStats(r.data)).catch(console.error);
   }, []);

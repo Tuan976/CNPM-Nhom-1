@@ -27,7 +27,20 @@ const menuItems = [
 export default function UserDashboard() {
   const { user, logout } = useContext(AuthContext);
   const [activeTab, setActiveTab] = useState('home');
-  const active = menuItems.find(i => i.id === activeTab);
+
+  const isAdmin = user?.role === 'admin';
+  const filteredMenuItems = menuItems.filter(item => {
+    if (isAdmin) return true;
+    return ['pos', 'customers'].includes(item.id);
+  });
+
+  React.useEffect(() => {
+    if (user && !isAdmin && !['pos', 'customers'].includes(activeTab)) {
+      setActiveTab('pos');
+    }
+  }, [user, isAdmin, activeTab]);
+
+  const active = filteredMenuItems.find(i => i.id === activeTab) || filteredMenuItems[0];
 
   const fontDisplay = { fontFamily: '"Bricolage Grotesque", "Be Vietnam Pro", sans-serif' };
   const fontBody    = { fontFamily: '"Be Vietnam Pro", sans-serif' };
@@ -55,7 +68,7 @@ export default function UserDashboard() {
 
         {/* Nav */}
         <nav className="flex-1 px-3 pt-4 space-y-0.5">
-          {menuItems.map(({ id, label, icon: Icon }) => {
+          {filteredMenuItems.map(({ id, label, icon: Icon }) => {
             const isActive = activeTab === id;
             return (
               <button key={id} onClick={() => setActiveTab(id)}

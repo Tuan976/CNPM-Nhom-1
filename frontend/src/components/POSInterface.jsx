@@ -60,7 +60,7 @@ export default function POSInterface() {
     const delayDebounceFn = setTimeout(async () => {
       if (phoneInput.length >= 9) {
         try {
-          const res = await axios.get(`http://localhost:5000/api/customers/?q=${phoneInput}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+          const res = await axios.get(`/api/customers/?q=${phoneInput}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
           if (res.data.length > 0) setCustomer(res.data[0]);
           else setCustomer(null);
         } catch(e) { setCustomer(null); }
@@ -97,7 +97,7 @@ export default function POSInterface() {
     setPromoError('');
     if (!promoCode) { setPromotion(null); return; }
     try {
-      const res = await axios.get(`http://localhost:5000/api/promotions/check/${promoCode}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
+      const res = await axios.get(`/api/promotions/check/${promoCode}`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } });
       setPromotion(res.data);
     } catch (e) {
       setPromotion(null);
@@ -109,7 +109,7 @@ export default function POSInterface() {
 
   const fetchProducts = async (query) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/products/?q=${query}`);
+      const res = await axios.get(`/api/products/?q=${query}`);
       setProducts(res.data);
     } catch (e) { console.error(e); }
   };

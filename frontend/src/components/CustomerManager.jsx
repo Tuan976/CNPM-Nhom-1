@@ -25,9 +25,9 @@ function CustomerModal({ customer, onClose, onSuccess }) {
     try {
       const headers = { Authorization: `Bearer ${localStorage.getItem('token')}` };
       if (isEdit) {
-        await axios.put(`http://localhost:5000/api/customers/${customer.id}`, formData, { headers });
+        await axios.put(`/api/customers/${customer.id}`, formData, { headers });
       } else {
-        await axios.post('http://localhost:5000/api/customers/', formData, { headers });
+        await axios.post('/api/customers/', formData, { headers });
       }
       onSuccess();
     } catch (err) {
@@ -105,7 +105,7 @@ export default function CustomerManager() {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/customers/?q=${q}`, { headers });
+      const res = await axios.get(`/api/customers/?q=${q}`, { headers });
       setCustomers(res.data);
     } catch(e) { console.error(e); }
     setLoading(false);
@@ -119,7 +119,7 @@ export default function CustomerManager() {
   const handleDelete = async (c) => {
     if (!window.confirm(`Xóa khách hàng ${c.full_name || c.phone}? Điểm tích lũy sẽ mất vĩnh viễn.`)) return;
     try {
-      await axios.delete(`http://localhost:5000/api/customers/${c.id}`, { headers });
+      await axios.delete(`/api/customers/${c.id}`, { headers });
       fetchCustomers();
     } catch(e) { alert('Lỗi xóa khách hàng'); }
   };

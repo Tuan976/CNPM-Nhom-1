@@ -56,7 +56,7 @@ export default function CheckoutModal({ cart, total, discountAmount, finalAmount
   const handleConfirm = async () => {
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:5000/api/pos/checkout', {
+      const res = await axios.post('/api/pos/checkout', {
         items: cart.map(i => ({ product_id: i.id, quantity: i.qty })),
         payment_method: method,
         customer_id: customer?.id,
@@ -80,7 +80,7 @@ export default function CheckoutModal({ cart, total, discountAmount, finalAmount
   const handlePayOS = async () => {
     setLoading(true);
     try {
-      const res = await axios.post('http://localhost:5000/api/payment/create', {
+      const res = await axios.post('/api/payment/create', {
         items: cart.map(i => ({ product_id: i.id, quantity: i.qty })),
         customer_id: customer?.id,
         promotion_id: promotion?.id,

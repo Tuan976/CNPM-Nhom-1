@@ -29,19 +29,33 @@ payos = PayOS(
     checksum_key=os.getenv("PAYOS_CHECKSUM_KEY")
 )
 
-app = Flask(__name__)
+basedir = os.path.abspath(os.path.dirname(__file__))
+static_dir = os.path.abspath(os.path.join(basedir, '..', 'frontend', 'dist'))
+app = Flask(__name__, static_folder=static_dir, static_url_path='/')
 CORS(app)
 
+import platform
 import urllib.parse
-db_server = os.getenv("DB_SERVER", "(localdb)\\MSSQLLocalDB")
-db_name = os.getenv("DB_NAME", "SupermarketPOS")
-params = urllib.parse.quote_plus(
-    f"DRIVER={{ODBC Driver 17 for SQL Server}};"
-    f"SERVER={db_server};"
-    f"DATABASE={db_name};"
-    f"Trusted_Connection=yes;"
-)
-app.config['SQLALCHEMY_DATABASE_URI'] = f"mssql+pyodbc:///?odbc_connect={params}"
+
+# Tự động nhận diện môi trường: Windows = Local, Linux = cPanel
+if platform.system() == 'Windows':
+    # Cấu hình kết nối SQL Server (Local)
+    db_server = os.getenv("DB_SERVER", "(localdb)\\MSSQLLocalDB")
+    db_name = os.getenv("DB_NAME", "SupermarketPOS")
+    params = urllib.parse.quote_plus(
+        f"DRIVER={{ODBC Driver 17 for SQL Server}};"
+        f"SERVER={db_server};"
+        f"DATABASE={db_name};"
+        f"Trusted_Connection=yes;"
+    )
+    app.config['SQLALCHEMY_DATABASE_URI'] = f"mssql+pyodbc:///?odbc_connect={params}"
+else:
+    # Cấu hình kết nối MySQL trên cPanel
+    db_user = "nhkhouas_admin"
+    db_pass = "hoanghuy05"
+    db_server = "localhost"
+    db_name = "nhkhouas_pos"
+    app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+pymysql://{db_user}:{db_pass}@{db_server}/{db_name}"
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['JWT_SECRET_KEY'] = 'supermarket-pos-secret-2026'
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=30)
@@ -49,18 +63,18 @@ app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=30)
 db.init_app(app)
 jwt = JWTManager(app)
 
-api = Api(app, version='1.0', title='MiniMart POS API', doc='/docs')
+api = Api(app, version='1.0', title='MiniMart POS API', doc='/docs', prefix='/api')
 
-ns_auth      = api.namespace('api/auth',      description='Xác thực nhân viên')
-ns_pos       = api.namespace('api/pos',       description='Giao dịch bán hàng')
-ns_products  = api.namespace('api/products',  description='Quản lý kho')
-ns_dashboard = api.namespace('api/dashboard', description='Báo cáo thống kê')
-ns_orders    = api.namespace('api/orders',    description='Lịch sử giao dịch')
-ns_payment   = api.namespace('api/payment',   description='PayOS thanh toán')
-ns_staff     = api.namespace('api/staff',     description='Quản lý nhân sự')
-ns_customers = api.namespace('api/customers', description='Quản lý khách hàng')
-ns_suppliers = api.namespace('api/suppliers', description='Quản lý nhà cung cấp')
-ns_promotions= api.namespace('api/promotions',description='Quản lý khuyến mãi')
+ns_auth      = api.namespace('auth',      description='Xác thực nhân viên')
+ns_pos       = api.namespace('pos',       description='Giao dịch bán hàng')
+ns_products  = api.namespace('products',  description='Quản lý kho')
+ns_dashboard = api.namespace('dashboard', description='Báo cáo thống kê')
+ns_orders    = api.namespace('orders',    description='Lịch sử giao dịch')
+ns_payment   = api.namespace('payment',   description='PayOS thanh toán')
+ns_staff     = api.namespace('staff',     description='Quản lý nhân sự')
+ns_customers = api.namespace('customers', description='Quản lý khách hàng')
+ns_suppliers = api.namespace('suppliers', description='Quản lý nhà cung cấp')
+ns_promotions= api.namespace('promotions',description='Quản lý khuyến mãi')
 
 # --- AUTH ---
 @ns_auth.route('/login')
@@ -673,6 +687,37 @@ class PromotionCheck(Resource):
             'discount_percent': p.discount_percent,
             'description': p.description
         }
+
+from flask import send_from_directory
+import os
+
+import sys
+
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve_react(path):
+    print(f"=== FLASK DEBUG ===", file=sys.stderr, flush=True)
+    print(f"Request path: '{path}'", file=sys.stderr, flush=True)
+    print(f"Static folder: '{app.static_folder}'", file=sys.stderr, flush=True)
+    
+    target_file = os.path.join(app.static_folder, 'index.html') if path == "" else os.path.join(app.static_folder, path)
+    print(f"Target file: '{target_file}'", file=sys.stderr, flush=True)
+    print(f"File exists: {os.path.exists(target_file)}", file=sys.stderr, flush=True)
+    print(f"===================", file=sys.stderr, flush=True)
+
+    if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
+        return send_from_directory(app.static_folder, path)
+    else:
+        try:
+            return send_from_directory(app.static_folder, 'index.html')
+        except Exception as e:
+            error_msg = f"<h3>Lỗi tìm giao diện (Flask)</h3>"
+            error_msg += f"<p>Flask đang tìm file tại: <b>{app.static_folder}/index.html</b></p>"
+            error_msg += f"<p>Nhưng không thấy! Vui lòng kiểm tra lại cấu trúc thư mục CNPM/frontend/dist.</p>"
+            error_msg += f"<p>Chi tiết lỗi: {e}</p>"
+            # Trả về mã 200 để cPanel KHÔNG đánh chặn trang báo lỗi này!
+            return error_msg, 200
+
 if __name__ == '__main__':
     with app.app_context(): db.create_all()
     app.run(debug=True, port=5000)

@@ -20,7 +20,7 @@ export default function PromotionManager() {
 
   const fetchPromotions = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/promotions/', { headers });
+      const res = await axios.get('/api/promotions/', { headers });
       setPromotions(res.data);
     } catch (e) { console.error(e); }
     setLoading(false);
@@ -34,9 +34,9 @@ export default function PromotionManager() {
       if (!data.end_date) delete data.end_date;
       
       if (editingId) {
-        await axios.put(`http://localhost:5000/api/promotions/${editingId}`, data, { headers });
+        await axios.put(`/api/promotions/${editingId}`, data, { headers });
       } else {
-        await axios.post('http://localhost:5000/api/promotions/', data, { headers });
+        await axios.post('/api/promotions/', data, { headers });
       }
       setIsModalOpen(false);
       fetchPromotions();
@@ -48,7 +48,7 @@ export default function PromotionManager() {
   const handleDelete = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa khuyến mãi này?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/promotions/${id}`, { headers });
+      await axios.delete(`/api/promotions/${id}`, { headers });
       fetchPromotions();
     } catch (e) {
       alert('Không thể xóa');

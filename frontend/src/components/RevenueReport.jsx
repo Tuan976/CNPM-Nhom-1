@@ -42,7 +42,7 @@ export default function RevenueReport() {
 
   useEffect(() => {
     setLoading(true);
-    axios.get(`http://localhost:5000/api/dashboard/analytics?days=${days}`, {
+    axios.get(`/api/dashboard/analytics?days=${days}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     }).then(res => {
       setData(res.data);

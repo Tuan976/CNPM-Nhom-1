@@ -7,4 +7,6 @@ flask-restx
 marshmallow
 bcrypt
 flask-sqlalchemy
-pyodbc
+pymysql
+
+payos

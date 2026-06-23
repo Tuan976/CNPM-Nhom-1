@@ -20,7 +20,7 @@ export default function SupplierManager() {
 
   const fetchSuppliers = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/suppliers/', { headers });
+      const res = await axios.get('/api/suppliers/', { headers });
       setSuppliers(res.data);
     } catch (e) {
       console.error(e);
@@ -32,9 +32,9 @@ export default function SupplierManager() {
     e.preventDefault();
     try {
       if (editingId) {
-        await axios.put(`http://localhost:5000/api/suppliers/${editingId}`, formData, { headers });
+        await axios.put(`/api/suppliers/${editingId}`, formData, { headers });
       } else {
-        await axios.post('http://localhost:5000/api/suppliers/', formData, { headers });
+        await axios.post('/api/suppliers/', formData, { headers });
       }
       setIsModalOpen(false);
       fetchSuppliers();
@@ -46,7 +46,7 @@ export default function SupplierManager() {
   const handleDelete = async (id) => {
     if (!window.confirm('Bạn có chắc muốn xóa nhà cung cấp này?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/suppliers/${id}`, { headers });
+      await axios.delete(`/api/suppliers/${id}`, { headers });
       fetchSuppliers();
     } catch (e) {
       alert('Không thể xóa nhà cung cấp');

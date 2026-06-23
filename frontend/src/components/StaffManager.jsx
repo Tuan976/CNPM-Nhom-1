@@ -31,9 +31,9 @@ function StaffModal({ staff, onClose, onSuccess }) {
     try {
       const headers = { Authorization: `Bearer ${localStorage.getItem('token')}` };
       if (isEdit) {
-        await axios.put(`http://localhost:5000/api/staff/${staff.id}`, formData, { headers });
+        await axios.put(`/api/staff/${staff.id}`, formData, { headers });
       } else {
-        await axios.post('http://localhost:5000/api/staff/', formData, { headers });
+        await axios.post('/api/staff/', formData, { headers });
       }
       onSuccess();
     } catch (err) {
@@ -133,7 +133,7 @@ export default function StaffManager() {
   const fetchStaff = async () => {
     setLoading(true);
     try {
-      const res = await axios.get('http://localhost:5000/api/staff/', { headers });
+      const res = await axios.get('/api/staff/', { headers });
       setStaff(res.data);
     } catch(e) { console.error(e); }
     setLoading(false);
@@ -144,7 +144,7 @@ export default function StaffManager() {
   const handleDelete = async (user) => {
     if (!window.confirm(`Bạn có chắc muốn xóa nhân sự ${user.full_name}?`)) return;
     try {
-      await axios.delete(`http://localhost:5000/api/staff/${user.id}`, { headers });
+      await axios.delete(`/api/staff/${user.id}`, { headers });
       fetchStaff();
     } catch(e) {
       alert(e.response?.data?.error || 'Lỗi khi xóa nhân viên');

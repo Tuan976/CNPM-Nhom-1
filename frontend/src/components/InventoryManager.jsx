@@ -13,7 +13,7 @@ const InventoryManager = () => {
 
   const fetchProducts = async (q = '') => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/products/?q=${q}`);
+      const res = await axios.get(`/api/products/?q=${q}`);
       setProducts(res.data);
     } catch (err) { console.error(err); }
   };

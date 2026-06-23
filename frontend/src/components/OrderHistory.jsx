@@ -239,7 +239,7 @@ export default function OrderHistory() {
       if (dateFrom)  params.append('date_from', dateFrom);
       if (dateTo)    params.append('date_to', dateTo);
       if (payment)   params.append('payment', payment);
-      const res = await axios.get(`http://localhost:5000/api/orders/?${params}`, { headers });
+      const res = await axios.get(`/api/orders/?${params}`, { headers });
       setOrders(res.data.orders);
       setMeta({ total: res.data.total, page: pg });
     } catch (e) { console.error(e); }
@@ -251,7 +251,7 @@ export default function OrderHistory() {
   const openDetail = async (id) => {
     setLoadingDetail(true);
     try {
-      const res = await axios.get(`http://localhost:5000/api/orders/${id}`, { headers });
+      const res = await axios.get(`/api/orders/${id}`, { headers });
       setSelected(res.data);
     } catch(e) { console.error(e); }
     setLoadingDetail(false);
@@ -260,7 +260,7 @@ export default function OrderHistory() {
   const deleteOrder = async (id) => {
     if (!window.confirm('Xác nhận xóa hóa đơn này?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/orders/${id}`, { headers });
+      await axios.delete(`/api/orders/${id}`, { headers });
       fetchOrders(page);
     } catch(e) { alert('Lỗi xóa'); }
   };
