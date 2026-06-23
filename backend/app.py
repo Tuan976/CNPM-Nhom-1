@@ -1,5 +1,6 @@
 import os
 import time
+import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_restx import Api, Resource
@@ -31,7 +32,7 @@ payos = PayOS(
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 static_dir = os.path.abspath(os.path.join(basedir, '..', 'frontend', 'dist'))
-app = Flask(__name__, static_folder=static_dir, static_url_path='/')
+app = Flask(__name__, static_folder=static_dir)
 CORS(app)
 
 import platform
@@ -56,6 +57,12 @@ else:
     db_server = "localhost"
     db_name = "nhkhouas_pos"
     app.config['SQLALCHEMY_DATABASE_URI'] = f"mysql+pymysql://{db_user}:{db_pass}@{db_server}/{db_name}"
+
+# Chống lỗi MySQL Server has gone away do idle timeout trên cPanel
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_pre_ping': True,
+    'pool_recycle': 280,
+}
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['JWT_SECRET_KEY'] = 'supermarket-pos-secret-2026'
 app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(days=30)
@@ -83,8 +90,10 @@ class Login(Resource):
         data = request.json
         user = User.query.filter_by(username=data['username']).first()
         if user and check_password_hash(user.password, data['password']):
-            token = create_access_token(identity={'id': user.id, 'role': user.role})
-            return {'token': token, 'user': {'id': user.id, 'name': user.full_name, 'role': user.role}}
+            identity_str = json.dumps({'id': user.id, 'role': user.role})
+            token = create_access_token(identity=identity_str)
+            return {
+                'token': token, 'user': {'id': user.id, 'name': user.full_name, 'role': user.role}}
         return {'error': 'Unauthorized'}, 401
 
 @ns_auth.route('/register')
@@ -112,7 +121,7 @@ class Register(Resource):
 class Checkout(Resource):
     @jwt_required()
     def post(self):
-        current_user = get_jwt_identity()
+        current_user = json.loads(get_jwt_identity())
         data = request.json # {items: [{product_id, quantity}], customer_phone, payment_method}
         
         total = 0
@@ -461,7 +470,7 @@ class PayOSCreate(Resource):
     @jwt_required()
     def post(self):
         """Tạo link thanh toán PayOS từ giỏ hàng"""
-        current_user = get_jwt_identity()
+        current_user = json.loads(get_jwt_identity())
         data = request.json  # { items:[{product_id, quantity}] }
 
         # Tính toán đơn hàng
